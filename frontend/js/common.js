@@ -269,6 +269,7 @@ export function renderNav(active) {
   const links = [
     ["index.html", "Leaderboard"],
     ["tournaments.html", "Tournaments"],
+    ["records.html", "Records"],
     ["upload.html", "Upload"],
     ["account.html", user ? "Account" : "Sign in"],
     ...(user?.isAdmin ? [["admin.html", "Admin"]] : []),

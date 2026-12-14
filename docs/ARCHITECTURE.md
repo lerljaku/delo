@@ -148,6 +148,7 @@ uses the plain ladder ids; `backend/migrate_islands.py` moves it into "Czech Isl
 | Method & path | Auth | Purpose |
 |---------------|------|---------|
 | `GET /api/leaderboard?ladder=rel\|all&format=` | public | Sorted players (no `format` = all formats) |
+| `GET /api/records?ladder=rel\|all&format=` | public | Ladder-wide records (biggest Elo gain/loss per tournament and match, biggest upset, streaks, most consistent, rivalry; `delo/records.py`). Ranked players only |
 | `GET /api/players/{id}?ladder=&format=` | public | Stats + tournament history |
 | `GET /api/players/{id}/history?ladder=&format=` | public | Elo history (chart) |
 | `GET /api/tournaments` · `GET /api/tournaments/{id}` | public | List / detail + standings and each player's Elo change (`ratingChanges`) |
