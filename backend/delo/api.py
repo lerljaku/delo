@@ -13,7 +13,7 @@ import traceback
 from collections.abc import Callable
 from datetime import date as date_cls, datetime, timedelta, timezone
 
-from . import engine, payments, premium, privacy, schedule, stats
+from . import engine, payments, premium, privacy, records, schedule, stats
 from .elo import DEFAULT_CONFIG, GAME_FORMATS, LADDERS, ladder_id, ladders_for
 from .parsers import ParseError, _slug, build_tournament, parse_game_format, parse_link, upload_content
 from .storage import PLAYER_VALUES, UPCOMING_KEEP_DAYS
@@ -88,6 +88,7 @@ class App:
         add("GET", "/leaderboard", self.leaderboard)
         add("GET", r"/players/(?P<pid>[0-9a-f]{12})", self.player)
         add("GET", r"/players/(?P<pid>[0-9a-f]{12})/history", self.player_history)
+        add("GET", "/records", self.records)
         add("GET", "/tournaments", self.tournaments)
         add("GET", r"/tournaments/(?P<tid>[\w-]+)", self.tournament)
         add("GET", "/release-notes", self.release_notes)
@@ -268,6 +269,19 @@ class App:
             prof = profiles.get(row["playerId"], {})
             row["flair"], row["flairColor"] = prof.get("flair") or "", prof.get("flairColor") or ""
         return {"ladder": ladder, "format": game_format, "island": island, "minMatches": self.cfg.min_matches, "players": rows}
+
+    def records(self, query, **_):
+        """Ladder-wide records (biggest Elo gain, biggest upset, ...), see delo/records.py.
+        Only ranked players count: provisional players show no Elo."""
+        ladder, game_format = _ladder(query)
+        island = self._island(query)
+        lid = ladder_id(ladder, game_format, island)
+        rows = self._ranked(lid)
+        ranked = [r["playerId"] for r in rows if not r["provisional"]]
+        entries = self.storage.get_ladder_entries([lid], ranked)[lid]
+        names = {r["playerId"]: r["displayName"] for r in rows}
+        return {"ladder": ladder, "format": game_format, "island": island, "minMatches": self.cfg.min_matches,
+                "records": records.compute_records(entries, names)}
 
     def player(self, pid, query, **_):
         ladder, game_format = _ladder(query)

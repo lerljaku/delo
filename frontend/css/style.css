@@ -102,6 +102,9 @@ th button.sort .arrow { font-size: 0.65rem; min-width: 0.7em; }
 .tile .label { font-size: 0.8rem; color: var(--text-secondary); }
 .tile .value { font-size: 1.5rem; font-weight: 650; }
 .tile .sub { font-size: 0.8rem; color: var(--text-muted); }
+.tiles.records { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 16px; }
+.tile.record .value .unit { font-size: 0.85rem; font-weight: normal; color: var(--text-secondary); }
+.tile.record .holder { font-weight: 600; margin-bottom: 2px; }
 
 /* results */
 .res-W { color: var(--good-text); font-weight: 600; }
